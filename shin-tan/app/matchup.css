@@ -1,0 +1,36 @@
+.matchup {
+  min-width: 0;
+  color: var(--ink);
+  font: 450 .925rem/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.guard + .guard { margin-top: 1.2rem; }
+.guard > div:first-child, .weight-control {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+}
+.guard span { color: #5e584f; font-size: .84rem; font-weight: 400; }
+.guard strong { margin-left: auto; font-weight: 550; }
+.score { height: .47rem; background: #1d1d1914; margin-top: .45rem; }
+.score > div { height: 100%; transform-origin: left; background: var(--ink); }
+.guard + .guard .score > div { background: #bc5b3c; }
+.weight-control { margin-block: 1.6rem .5rem; align-items: center; }
+.weight-control input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  height: 1.8rem;
+  cursor: pointer;
+  accent-color: var(--ink);
+}
+.weight-control output { min-width: 2.5rem; text-align: right; }
+.matchup figcaption { color: #5e584f; font-size: .85rem; font-weight: 400; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .score > div { transition: transform .18s var(--ease); }
+}
+@media (max-width: 410px) {
+  .guard > div:first-child, .weight-control { gap: .5rem; }
+  .guard span { font-size: .775rem; }
+}
