@@ -9,6 +9,7 @@ export const profile = {
   github: "https://github.com/ufotan",
   resume: asset("/Shin-Tan-Resume.pdf"),
   court: "https://courtiq-matchup.surebarracuda6.chatgpt.site",
+  futurePark: "https://ufotan.github.io/futurepark/",
 };
 
 export const positions = [

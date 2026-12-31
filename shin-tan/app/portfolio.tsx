@@ -59,8 +59,12 @@ function Projects() {
         </article>
         <article className="project future-park" data-reveal>
           <header>
-            <h3>Future Park</h3>
-            <p>I used computer vision to spot open parking spaces in street footage. Try a simulated scan of this lot.</p>
+            <h3>
+              <a href={profile.futurePark} target="_blank" rel="noopener">
+                FuturePark <ArrowUpRight size={22} aria-hidden="true" />
+              </a>
+            </h3>
+            <p>Compare parking options in Vancouver or count cars in a photo on your device. Try a simulated scan below.</p>
           </header>
           <ParkingDemo />
         </article>
