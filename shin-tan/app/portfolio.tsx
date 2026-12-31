@@ -15,18 +15,22 @@ import "./portfolio.css";
 function Hero() {
   return (
     <section className="frame hero" id="top" aria-labelledby="name">
+      <h1 id="name">Shin Tan</h1>
+      <div className="landscape" aria-hidden="true">
+        <span className="sun" />
+        <picture>
+          <source media="(max-width: 920px)" srcSet={asset("/matterhorn.webp")} width={784} height={524} />
+          <Image src={asset("/matterhorn-wide.webp")} alt="" width={1200} height={630}
+            unoptimized loading="eager" fetchPriority="high" />
+        </picture>
+      </div>
       <div className="intro">
-        <h1 id="name">Shin Tan</h1>
         <p className="bio">
           I’m a software engineering intern at Altera and a computer science and
           physics student at UBC. I’m passionate about technology, especially
           how a few lines of code can become a circuit.
         </p>
         <SocialLinks includeEmail />
-      </div>
-      <div className="landscape" aria-hidden="true">
-        <span className="sun" />
-        <Image src={asset("/matterhorn.webp")} alt="" width={784} height={524} unoptimized loading="eager" fetchPriority="high" />
       </div>
     </section>
   );

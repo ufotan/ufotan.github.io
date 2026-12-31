@@ -6,7 +6,7 @@ import config from "../github-pages/next.config.mjs";
 const out = "github-pages/out";
 // Publish only explicitly selected artwork and documents, not the working tree.
 const assets = [
-  "Shin-Tan-Resume.pdf", "credits.txt", "favicon.svg", "matterhorn.webp", "shin-tan.jpg",
+  "Shin-Tan-Resume.pdf", "credits.txt", "favicon.svg", "matterhorn.webp", "matterhorn-wide.webp", "shin-tan.jpg",
   "shelf/the-chip-age.webp", "shelf/the-edge-of-space-time.webp", "shelf/the-infinity-machine.webp",
   "shelf/project-hail-mary.webp", "shelf/the-odyssey.webp", "shelf/goat.webp",
 ];
