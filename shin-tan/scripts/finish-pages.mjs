@@ -7,7 +7,8 @@ const out = "github-pages/out";
 // Publish only explicitly selected artwork and documents, not the working tree.
 const assets = [
   "Shin-Tan-Resume.pdf", "credits.txt", "favicon.svg", "matterhorn.webp", "shin-tan.jpg",
-  "shelf/gatsby.webp", "shelf/the-general.webp", "shelf/the-lost-world.webp", "shelf/war-of-the-worlds.webp",
+  "shelf/the-chip-age.webp", "shelf/the-edge-of-space-time.webp", "shelf/the-infinity-machine.webp",
+  "shelf/project-hail-mary.webp", "shelf/the-odyssey.webp", "shelf/goat.webp",
 ];
 await mkdir(path.join(out, "shelf"), { recursive: true });
 for (const asset of assets) {
