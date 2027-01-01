@@ -5,11 +5,17 @@ import config from "../github-pages/next.config.mjs";
 
 const out = "github-pages/out";
 // Publish only explicitly selected artwork and documents, not the working tree.
-const assets = [
+const assets = new Set([
   "Shin-Tan-Resume.pdf", "credits.txt", "favicon.svg", "matterhorn.webp", "matterhorn-wide.webp", "shin-tan.jpg",
-  "shelf/the-chip-age.webp", "shelf/the-edge-of-space-time.webp", "shelf/the-infinity-machine.webp",
-  "shelf/project-hail-mary.webp", "shelf/the-odyssey.webp", "shelf/goat.webp",
-];
+]);
+// Only three covers are in the initial carousel HTML. Include every published
+// thumbnail, even if it's first shown when the visitor changes the filter.
+const { reviews } = JSON.parse(await readFile("github-pages/published.json", "utf8"));
+for (const { coverUrl } of reviews) {
+  if (!coverUrl.startsWith("/")) continue;
+  assert(/^\/shelf\/[a-z0-9-]+\.webp$/.test(coverUrl), `Invalid shelf asset: ${coverUrl}`);
+  assets.add(coverUrl.slice(1));
+}
 await mkdir(path.join(out, "shelf"), { recursive: true });
 for (const asset of assets) {
   await copyFile(path.join("public", asset), path.join(out, asset));

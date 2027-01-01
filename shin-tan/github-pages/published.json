@@ -1,4 +1,184 @@
 {
-  "posts": [],
-  "reviews": []
+  "posts": [
+    {
+      "slug": "courtiq-four-models",
+      "title": "Why I kept CourtIQ’s simpler model after 1,720 games",
+      "body": "I gave CourtIQ 26 more inputs and got three more games right. That sounds like a very expensive way to move a number from 68.08% to 68.26%. Then I looked at which games had changed.\n\n## Four answers to the same question\n\nOpen a game in [CourtIQ](https://ufotan.github.io/CourtIQ/) and you can switch between four estimates of the home team’s chance of winning. The schedule itself still shows the six-input logistic regression I call Standard. I wanted to see what it was missing.\n\nConsider a team playing its third game in four nights. A back-to-back flag can tell me whether it played yesterday. It can’t tell me that two of those games were on the road, or that tonight’s likely starters have been carrying most of the minutes.\n\nFor **Full context**, I kept logistic regression and expanded the inputs to 32. I estimated the rotation from the last 24 team games, giving more weight to recent starts and minutes. I added schedule density, an approximation of travel between host cities, and matchup information like how often one team turns the ball over and how often the other forces turnovers.\n\nI used those same inputs for **XGBoost**, with 100 shallow trees, each at most two splits deep. My fourth estimate was an **ensemble**: half Full context, a quarter XGBoost and a quarter Standard. It averages the probabilities, so a hesitant 51% and a confident 85% don’t count as identical votes.\n\n## The games behind the average\n\nI tested on all 1,230 regular-season games in 2025–26, refit with that season included, then tested on the first 490 games of 2026–27 through December 29. The fitted parameters stayed fixed during each test. Team form could still change after a game ended.\n\n- Standard picked **1,171** winners.\n- Full context picked **1,174**.\n- XGBoost picked **1,159**.\n- The ensemble picked **1,163**.\n\nFull context fixed 52 of Standard’s mistakes and made 49 new ones. It lost six picks in the first period and gained nine in the second. If I’d stopped after the first season, I’d be telling a very different story.\n\nI care about the percentages too. If the home team loses, a 90% forecast takes a squared error of 0.81. A 55% forecast takes 0.3025. Both missed the winner, but I’d much rather have shown someone the second number. Averaging that error across games gives the Brier score. Full context improved it from 0.20550 to 0.20442.\n\n## What shipped\n\nResampling the same weeks for both models gave a 95% interval for the accuracy difference from −1.18 to +1.53 percentage points. That leaves room for either model to be better. I kept Standard on the schedule and made the alternatives inspectable in the game preview.\n\nThe most satisfying test in the [training pipeline](https://github.com/ufotan/CourtIQ/blob/main/scripts/challengers.py) is a much simpler one: does the JavaScript running in your browser agree with Python? I export the coefficients and trees and check each test probability to within one millionth. At least that question has a clear answer.\n\n[Explore the backtest in CourtIQ](https://ufotan.github.io/CourtIQ/#backtest)",
+      "url": "",
+      "publishedAt": 1798675200000
+    },
+    {
+      "slug": "courtiq-shot-replay",
+      "title": "Building CourtIQ’s shot replay from three bytes",
+      "body": "A made corner three gives me a spot on the floor and an outcome. It doesn’t tell me how high the ball went. When I built the replay in CourtIQ, I had to decide what I could reasonably draw between those two facts.\n\n## What fits in a shot\n\nI wanted to be able to drag the court around, switch players and jump between quarters without asking a server for another set of coordinates. The first decision was to load one season at a time. The second was to give each attempt a tiny, fixed-size record.\n\nThe coordinates are measured in tenths of a foot relative to the basket. The court is longer than it is wide, so I give the two axes different amounts of space:\n\n- 9 bits for the horizontal coordinate and 10 for the other axis.\n- 3 bits for the period.\n- 1 bit for a make or miss and 1 for whether it was a three.\n\nThat adds up to 24 bits, or three bytes per attempt before Base64 encoding. The surrounding game data tells me who took the shot and when they played. When you switch players, I only need to decode the selected players’ shots.\n\n## A little physics, with the assumptions visible\n\nFor a make, I know the ball should end up at a rim ten feet above the floor. I model the release height and give longer shots more lift. If you call the start of the flight zero and the instant the ball reaches the rim one, the extra height follows a neat little curve:\n\n**lift × t × (1 − t)**\n\nAt both ends, that term vanishes. Halfway through, it adds one quarter of the lift parameter. I can tune the arc without moving either endpoint. The spin, net motion and bounce are illustrated too. I wouldn’t use this replay to compare two players’ actual release mechanics.\n\n## The camera is part of the comparison\n\nIf the camera zoomed to fit each player’s shots, a center who rarely leaves the paint could fill the same screen space as a guard shooting from thirty feet. I fit the view to the court and a set of possible flight paths instead. Switch players and the floor stays put.\n\nOne more distinction matters: the animation plays makes, but the hexagons count attempts, including misses. A long heave beyond half court stays in the numbers even when it falls outside the drawing.\n\nTry [the last-game replay](https://ufotan.github.io/CourtIQ/#replay/last). Rotate behind the backboard, switch players, and check the game dates. Their most recent appearances might have been on different nights.\n\n[See the projection and flight code](https://github.com/ufotan/CourtIQ/blob/main/dist/js/flight.js)",
+      "url": "",
+      "publishedAt": 1798329600000
+    },
+    {
+      "slug": "courtiq-before-tipoff",
+      "title": "What CourtIQ knows an hour before tip-off",
+      "body": "Imagine a 7:30 game. At 6:15 the starting guard is questionable. At 7:05 he’s ruled out. The box score the next morning says he played zero minutes. Which of those facts belongs in a forecast made at 6:30?\n\nIt’s easy to answer when the times are written out. It’s surprisingly easy to get wrong when joining a season of injury reports to a season of box scores.\n\n## Give every prediction a clock\n\nFor the historical test in [CourtIQ](https://ufotan.github.io/CourtIQ/), I stop one hour before tip-off. For each team I look for the latest report published between one and 48 hours before the game. In the example above, I get the 6:15 report. The later update and the player’s actual minutes are off limits.\n\nI also need to know whether both teams submitted a report. Imagine one team lists three injuries and the other hasn’t filed yet. Treating silence as a clean bill of health would give an advantage to the team that hasn’t told me anything. When either report or the necessary recent game logs are missing, I use team form alone.\n\n## What does “questionable” cost?\n\nI use a regularized logistic regression. Five inputs describe home court, the gap in Elo ratings, scoring margins, back-to-backs and opponent-adjusted strength. The sixth estimates the difference in production the two teams might be missing.\n\nTo estimate a player’s contribution, I look back over as many as 40 team games. A missed game counts as zero. That last detail matters: the team’s recent results already reflect the absence of someone who’s been out for weeks.\n\nFor a questionable player, I count 45% of that estimated contribution as at risk. If the player contributes ten units per team game, that’s 4.5 units. It’s an assumption about lost production, **not** a claim that this player has a 45% chance of missing tonight’s game.\n\n## Replay the season in order\n\nI fit on 2022–23 through 2024–25 and held out the 2025–26 regular season. For each game I built the inputs, saved the forecast, and only then let the result update the ratings for the next game.\n\nThe earlier model got 840 of 1,230 winners right. The revision got 850. I changed two things together: I replaced a recent-margin feature with opponent-adjusted strength and added the availability estimate. I can’t give the injury reports credit for all ten extra picks.\n\nIn a match preview you can switch injury reports off and see what changes. If the number stays the same, check whether both reports are in. Sometimes the most useful thing the model can tell you is what it still doesn’t know.\n\n[Read the season replay code](https://github.com/ufotan/CourtIQ/blob/main/scripts/train.js)",
+      "url": "",
+      "publishedAt": 1794441600000
+    },
+    {
+      "slug": "futurepark-vehicle-counter",
+      "title": "FuturePark: seven cars, ten spaces, how many are free?",
+      "body": "Suppose a photo shows ten parking spaces and the detector draws seven boxes. Three spaces are free, right? Now look at the seventh box. It’s a car driving down the aisle.\n\nThat’s why the last step of the vehicle counter in [FuturePark](https://ufotan.github.io/futurepark/) is a question for the person holding the photo.\n\n## Let the browser do the counting\n\nI wanted someone to be able to try a photo of their own without sending it to a server. The counter opens the file as a local image. Only when you press **Count vehicles** does it load the detector. Someone who just wants to compare parking near a restaurant doesn’t have to run a vision model.\n\nI use the pretrained EfficientDet-Lite0 model through MediaPipe, running on the CPU in image mode. I keep four categories: cars, trucks, buses and motorcycles. The score threshold is 0.3. A lower threshold can pick up a partially obscured car, but it can also give you another box to correct.\n\nThe image stays on the device. MediaPipe may send performance and usage metrics, which is why the counter explains that distinction before you run it.\n\n## The box has to follow the car\n\nThe model gives me rectangles in pixels from the original image. The browser might show that image at a quarter of its original width. Storing the left edge as 800 pixels would put it well outside a 400-pixel preview.\n\nInstead, I divide horizontal coordinates by the original width and vertical coordinates by the original height. On a 1,600-pixel-wide photo, 800 becomes 50%. The box lands at 200 pixels on the smaller preview and stays in place when the phone rotates. No second inference needed.\n\n## Give the count a boundary\n\nThe two editable fields are **Spaces in view** and **Vehicles**. In the opening example, taking out the moving car leaves six parked vehicles. If every one occupies a single space, that leaves four free. A van straddling two bays would break even that assumption.\n\nApplying the count changes the demo estimate for one section of Pacific Centre until you reset or reload. It doesn’t say anything about the floors you can’t see. To automate that next step, I’d start by marking the boundaries of individual bays and checking which ones stay occupied across several frames.\n\nYou can try the counter under **Live demo** in [FuturePark](https://ufotan.github.io/futurepark/). The little diagram on my portfolio is a separate illustration with four known openings.",
+      "url": "",
+      "publishedAt": 1790985600000
+    },
+    {
+      "slug": "futurepark-walking-distance",
+      "title": "How FuturePark decides which parking spot is closer",
+      "body": "I’d happily walk another block to save a few dollars on parking. I’m less enthusiastic about discovering that the garage I picked is across the street from my destination, but the crossing is halfway down the block.\n\nWhen our team started [Future Park](https://github.com/KentoBaguetti/V2-ParkingFinder), we wanted a single place to compare street parking and garages in Vancouver. In the [browser demo](https://ufotan.github.io/futurepark/), I wanted the number next to “min walk” to reflect some of the detours a person actually has to take.\n\n## Start at the destination\n\nThe useful thing about a parking search is that every candidate shares one endpoint. Ten garages, one restaurant. I can do most of the work once.\n\nI turn the street lines into a graph. Each pair of consecutive points forms a link with a length. I project each parking location onto its nearest segment ahead of time. When you choose a destination, I do the same for it and calculate distances outward through the network.\n\nFor each candidate, I compare the cost of approaching its segment from either end, then add the short distances from the street to the two pins. The result includes the stretches that would disappear if I just measured between intersections.\n\n## The same-block exception\n\nPicture a 100-metre block. The garage is 40 metres from the west end and the restaurant is 60 metres from it. A route that insists on going through an endpoint can send you 40 metres west, then 60 metres back east. The actual gap along the segment is just 20 metres.\n\nIf both pins project onto the same segment, I use the distance between those two projections directly. It’s a tiny branch in the code, but it’s the case I’d use to test any rewrite.\n\nThe map is still an approximation. Where the street graph can’t give a useful route, I fall back to 1.2 times the straight-line distance. I divide metres by 80 and round up to whole minutes. A displayed five-minute walk is an estimate, not turn-by-turn directions.\n\n## A cheap space you can’t use\n\nDistance is only one filter. Choose a two-hour stay and a meter with a one-hour limit should disappear, even if it’s the cheapest thing on the block.\n\nThe [City of Vancouver’s parking meter data](https://opendata.vancouver.ca/explore/dataset/parking-meters/) supplies the standard daytime meter rates. Garage prices and availability are simulated. Try holding the destination fixed, changing the length of your stay and sorting by price. Watching the cheapest option disappear is a much better explanation of that filter than a tooltip.",
+      "url": "",
+      "publishedAt": 1787270400000
+    }
+  ],
+  "reviews": [
+    {
+      "id": 11,
+      "kind": "movie",
+      "title": "Avengers: Doomsday",
+      "creator": "Anthony Russo & Joe Russo",
+      "finishedOn": "2026-12-30",
+      "rating": 4,
+      "thoughts": "I didn’t realize how much I still trusted Robert Downey Jr. until Marvel put him behind Doom’s mask. That split second of wanting to be on his side was the cleverest part of the casting. I’d happily trade a few of the big entrances for a little more time with the people who just met.",
+      "coverUrl": "/shelf/avengers-doomsday.webp",
+      "publishedAt": 1798588800000
+    },
+    {
+      "id": 5,
+      "kind": "book",
+      "title": "The Chip Age",
+      "creator": "Rakesh Kumar",
+      "finishedOn": "2026-12-28",
+      "rating": 4.5,
+      "thoughts": "I usually think about power consumption once a chip is running. Kumar got me wondering how much electricity and water it took to make the thing before it ever ran a line of code.",
+      "coverUrl": "/shelf/the-chip-age.webp",
+      "publishedAt": 1798416000000
+    },
+    {
+      "id": 12,
+      "kind": "movie",
+      "title": "La La Land",
+      "creator": "Damien Chazelle",
+      "finishedOn": "2026-12-26",
+      "rating": 5,
+      "thoughts": "The first time Mia hears Sebastian play that melody, she walks straight into the restaurant to find out who’s playing. By the last time, a handful of notes is enough to imagine an entire life. I love how much of the ending Chazelle trusts us to hear.",
+      "coverUrl": "/shelf/la-la-land.webp",
+      "publishedAt": 1798243200000
+    },
+    {
+      "id": 6,
+      "kind": "movie",
+      "title": "Project Hail Mary",
+      "creator": "Phil Lord & Christopher Miller",
+      "finishedOn": "2026-12-24",
+      "rating": 5,
+      "thoughts": "I could’ve watched Grace and Rocky figure out how to talk to each other for another hour. It’s hard to beat the look on Grace’s face when a sound finally means something.",
+      "coverUrl": "/shelf/project-hail-mary.webp",
+      "publishedAt": 1798070400000
+    },
+    {
+      "id": 13,
+      "kind": "movie",
+      "title": "Your Name",
+      "creator": "Makoto Shinkai",
+      "finishedOn": "2026-12-19",
+      "rating": 5,
+      "thoughts": "My favorite part of the body swap is the running argument Taki and Mitsuha have through notes on their phones. At first I was laughing at how annoyed they were with each other. Then the notes stopped, and I missed that little routine as much as they did.",
+      "coverUrl": "/shelf/your-name.webp",
+      "publishedAt": 1797638400000
+    },
+    {
+      "id": 7,
+      "kind": "book",
+      "title": "The Edge of Space-Time",
+      "creator": "Chanda Prescod-Weinstein",
+      "finishedOn": "2026-12-15",
+      "rating": 4,
+      "thoughts": "I keep picturing the view from a galaxy near the edge of our observable universe. From there, we’d be the ones near the edge. I love how much work the word “observable” does.",
+      "coverUrl": "/shelf/the-edge-of-space-time.webp",
+      "publishedAt": 1797292800000
+    },
+    {
+      "id": 14,
+      "kind": "movie",
+      "title": "Soul",
+      "creator": "Pete Docter & Kemp Powers",
+      "finishedOn": "2026-12-12",
+      "rating": 4.5,
+      "thoughts": "Joe finally gets the gig he’s been waiting for, and the next day he gets to do it again. That little exchange hit a little too close to home. I spend a lot of time thinking about the next thing I want to build. The scene at the piano with 22’s pocketful of ordinary things made me put that list away for a bit.",
+      "coverUrl": "/shelf/soul.webp",
+      "publishedAt": 1797033600000
+    },
+    {
+      "id": 8,
+      "kind": "movie",
+      "title": "The Odyssey",
+      "creator": "Christopher Nolan",
+      "finishedOn": "2026-12-06",
+      "rating": 4,
+      "thoughts": "The wider the shot, the smaller that boat gets. I loved the scale of the voyage, but I kept wanting to cut back to Penelope. Odysseus has a destination. She has to keep a home for him to come back to without knowing if he’s even alive. I could have spent another hour in Ithaca.",
+      "coverUrl": "/shelf/the-odyssey.webp",
+      "publishedAt": 1796515200000
+    },
+    {
+      "id": 9,
+      "kind": "book",
+      "title": "The Infinity Machine",
+      "creator": "Sebastian Mallaby",
+      "finishedOn": "2026-11-29",
+      "rating": 4.5,
+      "thoughts": "I picked this up for the AlphaGo story. My favorite part was teenage Demis Hassabis programming the visitors in Theme Park. A few rules about hunger, money and patience can make a crowd feel surprisingly alive.",
+      "coverUrl": "/shelf/the-infinity-machine.webp",
+      "publishedAt": 1795910400000
+    },
+    {
+      "id": 10,
+      "kind": "movie",
+      "title": "GOAT",
+      "creator": "Tyree Dillihay & Adam Rosette",
+      "finishedOn": "2026-11-21",
+      "rating": 3.5,
+      "thoughts": "I could see the underdog story coming, but the games were a blast. I kept trying to work out how you’d defend a pick-and-roll when one of the players is a giraffe.",
+      "coverUrl": "/shelf/goat.webp",
+      "publishedAt": 1795219200000
+    },
+    {
+      "id": 15,
+      "kind": "movie",
+      "title": "Interstellar",
+      "creator": "Christopher Nolan",
+      "finishedOn": "2026-11-08",
+      "rating": 5,
+      "thoughts": "I can do the arithmetic for an hour on Miller’s planet. I still wasn’t ready for Cooper to sit down and watch his kids grow up in a queue of video messages. Keeping the camera on his face while years go by offscreen is my favorite explanation of time dilation.",
+      "coverUrl": "/shelf/interstellar.webp",
+      "publishedAt": 1794096000000
+    },
+    {
+      "id": 16,
+      "kind": "movie",
+      "title": "Inception",
+      "creator": "Christopher Nolan",
+      "finishedOn": "2026-09-27",
+      "rating": 4.5,
+      "thoughts": "That van falling off the bridge might be my favorite clock in a movie. Every cut back to it tells me how much time Arthur has left in the hotel. I was so busy watching him solve the problem of waking people up without gravity that I almost forgot why there was no gravity in the first place.",
+      "coverUrl": "/shelf/inception.webp",
+      "publishedAt": 1790467200000
+    },
+    {
+      "id": 17,
+      "kind": "movie",
+      "title": "Tenet",
+      "creator": "Christopher Nolan",
+      "finishedOn": "2026-07-25",
+      "rating": 3.5,
+      "thoughts": "I understood the Oslo fight much better the second time the film showed it to me. A movement that looked clumsy in one direction suddenly made perfect sense in the other. I wish the dialogue had been that clear. Neil is the reason I’d watch it a third time.",
+      "coverUrl": "/shelf/tenet.webp",
+      "publishedAt": 1784937600000
+    }
+  ]
 }

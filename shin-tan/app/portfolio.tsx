@@ -50,12 +50,17 @@ function Projects() {
                 CourtIQ <ArrowUpRight size={22} aria-hidden="true" />
               </a>
             </h3>
-            <p>Compare NBA players by the stats you care about. Change the value of an assist to see who comes out ahead.</p>
+            <p>Compare NBA players, replay shots and explore pregame forecasts. Try changing the value of an assist below.</p>
           </header>
           <Matchup />
-          <Link className="text-link" href={`/writing/${courtArticle.slug}`} prefetch={false}>
-            How the ranking works <ArrowRight size={17} aria-hidden="true" />
-          </Link>
+          <div className="project-links">
+            <Link className="text-link" href={`/writing/${courtArticle.slug}`} prefetch={false}>
+              How scoring works <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <a className="text-link" href={`${profile.court}#backtest`} target="_blank" rel="noopener">
+              Model results <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
         </article>
         <article className="project future-park" data-reveal>
           <header>

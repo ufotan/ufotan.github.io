@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, BookOpen, Clapperboard, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Clapperboard, Star } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { asset } from "./profile";
@@ -122,7 +122,18 @@ function ShelfViewer({ items }: { items: ShelfItem[] }) {
         {count > 1 && (
           <div className="shelf-controls">
             <button type="button" aria-label="Previous review" onClick={() => step(-1)}><ArrowLeft size={19} /></button>
-            <span>{index + 1} <span className="out-of">/ {count}</span></span>
+            <label className="review-picker">
+              <span aria-hidden="true">{index + 1} <span className="out-of">/ {count}</span></span>
+              <ChevronDown size={15} aria-hidden="true" />
+              <select
+                aria-label="Jump to a review"
+                value={index}
+                onKeyDown={(event) => event.stopPropagation()}
+                onChange={(event) => setPosition(Number(event.currentTarget.value))}
+              >
+                {items.map((item, i) => <option key={item.id} value={i}>{item.title}</option>)}
+              </select>
+            </label>
             <button type="button" aria-label="Next review" onClick={() => step(1)}><ArrowRight size={19} /></button>
           </div>
         )}
@@ -157,7 +168,7 @@ export function Shelf({ items, children }: { items: ShelfItem[]; children?: Reac
         {shown.length ? (
           <ShelfViewer key={filter} items={shown} />
         ) : (
-          <p role="status" className="empty-shelf">No {filter === "book" ? "books" : "movies"} logged yet.</p>
+          <p role="status" className="empty-shelf">No {filter === "all" ? "reviews" : `${filter}s`} yet.</p>
         )}
       </div>
     </section>

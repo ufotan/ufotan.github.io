@@ -116,7 +116,8 @@
   color: var(--text);
 }
 .project header p { margin-top: .75rem; max-width: 42ch; }
-.project > .text-link { justify-self: start; min-height: 2.75rem; margin-block: -.55rem; }
+.project > .text-link, .project-links { justify-self: start; min-height: 2.75rem; margin-block: -.55rem; }
+.project-links { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.5rem; }
 .project .matchup { align-self: end; }
 .future-park { background: #e6ebe3; }
 .parking { display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; }

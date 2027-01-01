@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { courtArticle, validLink, type PublicArticle } from "../app/publication";
-import { starterReviews } from "../app/shelf-data";
+import { courtArticle, validLink, writingByDate, type PublicArticle } from "../app/publication";
+import { validCoverUrl } from "../app/shelf-data";
 import snapshot from "./published.json";
 
 // Fail the build on an incomplete snapshot instead of publishing a draft or bad link.
@@ -22,15 +22,15 @@ const { posts, reviews } = z.object({
     finishedOn: z.string().date(),
     rating: z.number().min(.5).max(5).multipleOf(.5).nullable(),
     thoughts: z.string(),
-    coverUrl: url,
+    coverUrl: z.string().refine(validCoverUrl, "Expected an HTTPS URL or a local shelf cover"),
     publishedAt,
   })),
 }).parse(snapshot);
 
-export const writing = posts.length ? posts : [courtArticle];
-export const shelf = reviews.length ? reviews : starterReviews;
+export const writing = writingByDate(posts);
+export const shelf = reviews;
 
-// CourtIQ always links to its explainer, even after newer entries replace it in Writing.
+// The project card and the writing index share the same interactive explainer.
 export const articles = new Map<string, PublicArticle>([[courtArticle.slug, courtArticle]]);
 for (const post of posts) {
   if (articles.has(post.slug)) throw new Error(`Duplicate article slug: ${post.slug}`);

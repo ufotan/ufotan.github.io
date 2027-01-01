@@ -4,7 +4,7 @@ import { profile } from "./profile";
 export type WritingItem = Pick<Post, "slug" | "title" | "publishedAt" | "url">;
 export type PublicArticle = WritingItem & Pick<Post, "body">;
 
-// Temporary content for the writing list, also linked from the CourtIQ project.
+// The interactive explainer has a permanent URL on the CourtIQ project card.
 const articleDate = Date.parse("2026-12-16");
 export const courtArticle: Post = {
   slug: "how-one-weight-changes-a-ranking",
@@ -31,10 +31,24 @@ The first guard has a six-point lead. The second has five extra assists. Divide 
 
 That number tells us something useful. If your preferred weight sits close to 1.2, a small change to your assumptions can flip the result. That's a good reason to look at the rest of the matchup before picking a winner.
 
+## How CourtIQ handles different units
+
+Points and assists are easy to add. What happens when I want to give shooting efficiency a vote? If I enter the same percentage as 0.60 instead of 60, a raw sum gives me a completely different answer.
+
+In [CourtIQ](${profile.court}#compare), I first compare each stat to a fixed group of qualified players from that season. Tied players get the midpoint of their tied positions, and a lower turnover rate earns a higher percentile.
+
+Take a player in the 80th percentile for scoring and the 60th for true shooting. If I use just those two stats and weight scoring three times as much as efficiency, his score is **(3 × 80 + 60) / 4 = 75**.
+
+Those weights describe what I want in a player. Changing them doesn’t change the pregame forecast.
+
 ## Try it yourself
 
-Move the assist weight below to see the lead change hands. Then pick two real players in [CourtIQ](${profile.court}) and try to describe the team that would make each choice. A team short on shooting and a team short on playmaking may have perfectly good reasons to disagree.`,
+Move the assist weight below to see the two guards trade places. Then pick two real players in [CourtIQ](${profile.court}#compare) and try to describe the team that would make each choice. A team short on shooting and a team short on playmaking may have perfectly good reasons to disagree.`,
 };
+
+export function writingByDate(posts: WritingItem[]) {
+  return [...posts, courtArticle].sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0));
+}
 
 export function dateLabel(epoch: number) {
   return new Date(epoch).toLocaleDateString("en-US", {

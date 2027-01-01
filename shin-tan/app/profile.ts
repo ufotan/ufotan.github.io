@@ -8,7 +8,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/shin-tan/",
   github: "https://github.com/ufotan",
   resume: asset("/Shin-Tan-Resume.pdf"),
-  court: "https://courtiq-matchup.surebarracuda6.chatgpt.site",
+  court: "https://ufotan.github.io/CourtIQ/",
   futurePark: "https://ufotan.github.io/futurepark/",
 };
 
