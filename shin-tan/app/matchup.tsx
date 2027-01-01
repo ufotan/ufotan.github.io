@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { track } from "./analytics";
 import "./matchup.css";
 
 const guards = [
@@ -11,6 +12,7 @@ const guards = [
 export function Matchup() {
   const input = useId();
   const [weight, setWeight] = useState(1);
+  const adjusted = useRef(false);
   const scores = guards.map(({ points, assists }) => points + assists * weight);
   const lead = Math.abs(scores[0] - scores[1]).toFixed(1);
 
@@ -30,7 +32,13 @@ export function Matchup() {
       <div className="weight-control">
         <label htmlFor={input}>Assist weight</label>
         <input id={input} type="range" min="0" max="3" step="0.1" value={weight}
-          onChange={(event) => setWeight(event.currentTarget.valueAsNumber)} />
+          onChange={(event) => {
+            if (!adjusted.current) {
+              adjusted.current = true;
+              track("CourtIQ slider used");
+            }
+            setWeight(event.currentTarget.valueAsNumber);
+          }} />
         <output htmlFor={input}>{weight.toFixed(1)}×</output>
       </div>
       <figcaption aria-live="polite">

@@ -15,7 +15,7 @@ export function articleMetadata(post: PublicArticle): Metadata {
   };
 }
 
-export function Reader({ post }: { post: PublicArticle }) {
+export function Reader({ post, showPrivacy = false }: { post: PublicArticle; showPrivacy?: boolean }) {
   return (
     <>
       <header className="frame subnav">
@@ -27,6 +27,7 @@ export function Reader({ post }: { post: PublicArticle }) {
           {post.slug === courtArticle.slug && <Matchup />}
         </ArticleView>
         <Link href="/#writing" className="text-link"><ArrowLeft size={17} /> Back to writing</Link>
+        {showPrivacy && <Link href="/privacy" className="text-link reader-privacy" prefetch={false}>Privacy</Link>}
       </main>
     </>
   );

@@ -2,6 +2,7 @@
 
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { track } from "./analytics";
 
 const openings = ["A3", "A8", "B3", "B7"];
 const rows = ["A", "B"];
@@ -47,7 +48,10 @@ export function ParkingDemo() {
           {detected ? `${openings.length} open spaces: ${openings.join(", ")}` : `${rows.length * columns} parking spaces`}
         </figcaption>
       </figure>
-      <button className="text-link" type="button" onClick={() => setDetected(!detected)}>
+      <button className="text-link" type="button" onClick={() => {
+        if (!detected) track("FuturePark scan");
+        setDetected(!detected);
+      }}>
         {detected ? "Reset scan" : "Scan for spaces"} <Icon size={17} aria-hidden="true" />
       </button>
     </>

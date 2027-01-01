@@ -3,6 +3,7 @@
   padding-block: clamp(3.5rem, 7.5vw, 7rem);
 }
 .reader > .text-link { margin-top: 4rem; }
+.reader-privacy { margin-left: 2rem; color: var(--muted); }
 .article { overflow-wrap: anywhere; }
 .article header { margin-bottom: 2.6rem; padding-bottom: 1.7rem; border-bottom: 1px solid var(--line); }
 .article h1 { margin-block: .44em .32em; font-size: clamp(2.55rem, 5vw, 4.45rem); line-height: 1.05; }

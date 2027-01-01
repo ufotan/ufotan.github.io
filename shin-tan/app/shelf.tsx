@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Clapperboard, Star } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { track } from "./analytics";
 import { asset } from "./profile";
 import { dateLabel } from "./publication";
 import type { ShelfItem } from "./shelf-data";
@@ -62,7 +63,10 @@ function ReviewText({ item }: { item: ShelfItem }) {
       )}
       {thoughts && <p className="thoughts">{long && !expanded ? `${thoughts.slice(0, 317).trimEnd()}…` : thoughts}</p>}
       {long && (
-        <button type="button" className="text-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <button type="button" className="text-link" aria-expanded={expanded} onClick={() => {
+          if (!expanded) track("Review expanded", { kind, title });
+          setExpanded(!expanded);
+        }}>
           {expanded ? "Show less" : "Read full review"}
         </button>
       )}
@@ -75,15 +79,21 @@ function ShelfViewer({ items }: { items: ShelfItem[] }) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const count = items.length;
   const index = position % count;
-  const step = (delta: number) => setPosition((i) => (i + delta + count) % count);
   const current = items[index];
   const next = (index + 1) % count;
   const previous = (index + count - 1) % count;
 
+  function selectReview(i: number, method: string) {
+    if (i === index) return;
+    const { kind, title } = items[i];
+    track("Review selected", { kind, title, method });
+    setPosition(i);
+  }
+
   return (
     <div className="shelf-viewer" onKeyDown={(event) => {
-      if (event.key === "ArrowLeft") step(-1);
-      if (event.key === "ArrowRight") step(1);
+      if (event.key === "ArrowLeft") selectReview(previous, "keyboard");
+      if (event.key === "ArrowRight") selectReview(next, "keyboard");
     }}>
       <div
         className="cover-stack"
@@ -96,7 +106,7 @@ function ShelfViewer({ items }: { items: ShelfItem[] }) {
           if (!start.current) return;
           const dx = changedTouches[0].clientX - start.current.x;
           const dy = changedTouches[0].clientY - start.current.y;
-          if (Math.abs(dx) > Math.max(45, Math.abs(dy))) step(dx < 0 ? 1 : -1);
+          if (Math.abs(dx) > Math.max(45, Math.abs(dy))) selectReview(dx < 0 ? next : previous, "swipe");
           start.current = null;
         }}
       >
@@ -108,7 +118,7 @@ function ShelfViewer({ items }: { items: ShelfItem[] }) {
               key={item.id} type="button" className={`cover-slot ${side}`}
               tabIndex={-1} aria-label={`Show ${item.title}`} aria-current={i === index}
               disabled={i === index}
-              onClick={() => setPosition(i)}
+              onClick={() => selectReview(i, "cover")}
             >
               <Cover item={item} />
             </button>
@@ -121,7 +131,7 @@ function ShelfViewer({ items }: { items: ShelfItem[] }) {
         </div>
         {count > 1 && (
           <div className="shelf-controls">
-            <button type="button" aria-label="Previous review" onClick={() => step(-1)}><ArrowLeft size={19} /></button>
+            <button type="button" aria-label="Previous review" onClick={() => selectReview(previous, "previous")}><ArrowLeft size={19} /></button>
             <label className="review-picker">
               <span aria-hidden="true">{index + 1} <span className="out-of">/ {count}</span></span>
               <ChevronDown size={15} aria-hidden="true" />
@@ -129,12 +139,12 @@ function ShelfViewer({ items }: { items: ShelfItem[] }) {
                 aria-label="Jump to a review"
                 value={index}
                 onKeyDown={(event) => event.stopPropagation()}
-                onChange={(event) => setPosition(Number(event.currentTarget.value))}
+                onChange={(event) => selectReview(Number(event.currentTarget.value), "picker")}
               >
                 {items.map((item, i) => <option key={item.id} value={i}>{item.title}</option>)}
               </select>
             </label>
-            <button type="button" aria-label="Next review" onClick={() => step(1)}><ArrowRight size={19} /></button>
+            <button type="button" aria-label="Next review" onClick={() => selectReview(next, "next")}><ArrowRight size={19} /></button>
           </div>
         )}
       </div>
@@ -158,7 +168,10 @@ export function Shelf({ items, children }: { items: ShelfItem[]; children?: Reac
         </div>
         <div className="shelf-filters" role="group" aria-label="Filter recent reviews">
           {filters.map(({ kind, label }) => (
-            <button key={kind} type="button" aria-pressed={filter === kind} onClick={() => setFilter(kind)}>
+            <button key={kind} type="button" aria-pressed={filter === kind} onClick={() => {
+              if (kind !== filter) track("Shelf filter", { kind });
+              setFilter(kind);
+            }}>
               {label}
             </button>
           ))}

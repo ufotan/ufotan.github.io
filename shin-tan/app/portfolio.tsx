@@ -54,7 +54,7 @@ function Projects() {
           </header>
           <Matchup />
           <div className="project-links">
-            <Link className="text-link" href={`/writing/${courtArticle.slug}`} prefetch={false}>
+            <Link className="text-link" href={`/writing/${courtArticle.slug}`} data-post={courtArticle.slug} prefetch={false}>
               How scoring works <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <a className="text-link" href={`${profile.court}#backtest`} target="_blank" rel="noopener">
@@ -122,6 +122,7 @@ function Writing({ articles, canEdit }: { articles: WritingItem[]; canEdit: bool
           <li key={slug} data-reveal>
             <Link
               href={url || `/writing/${slug}`}
+              data-post={slug}
               prefetch={false}
               target={url ? "_blank" : undefined}
               rel={url ? "noopener noreferrer" : undefined}
@@ -140,7 +141,7 @@ function Writing({ articles, canEdit }: { articles: WritingItem[]; canEdit: bool
   );
 }
 
-function Contact() {
+function Contact({ showPrivacy }: { showPrivacy: boolean }) {
   return (
     <footer id="contact" aria-labelledby="contact-title">
       <div className="frame">
@@ -156,6 +157,7 @@ function Contact() {
         <div className="colophon">
           <small>© {new Date().getFullYear()} Shin Tan</small>
           <a href={asset("/credits.txt")} target="_blank" rel="noopener">Image credits</a>
+          {showPrivacy && <Link href="/privacy" prefetch={false}>Privacy</Link>}
           <MotionControl />
           <a className="text-link" href="#top">Back to top <ArrowUp size={15} aria-hidden="true" /></a>
         </div>
@@ -164,9 +166,9 @@ function Contact() {
   );
 }
 
-type PortfolioProps = { articles: WritingItem[]; shelf: ShelfItem[]; canEdit?: boolean };
+type PortfolioProps = { articles: WritingItem[]; shelf: ShelfItem[]; canEdit?: boolean; showPrivacy?: boolean };
 
-export function Portfolio({ articles, shelf, canEdit = false }: PortfolioProps) {
+export function Portfolio({ articles, shelf, canEdit = false, showPrivacy = false }: PortfolioProps) {
   return (
     <>
       <a className="skip-link" href="#projects">Skip to projects</a>
@@ -184,7 +186,7 @@ export function Portfolio({ articles, shelf, canEdit = false }: PortfolioProps) 
           )}
         </Shelf>
       </main>
-      <Contact />
+      <Contact showPrivacy={showPrivacy} />
     </>
   );
 }

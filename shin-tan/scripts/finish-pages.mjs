@@ -23,12 +23,20 @@ for (const asset of assets) {
 await writeFile(path.join(out, ".nojekyll"), "");
 
 const files = new Set((await readdir(out, { recursive: true })).map((p) => p.split(path.sep).join("/")));
-for (const file of ["index.html", "404.html", "_next/static"]) {
+for (const file of ["index.html", "404.html", "dashboard/index.html", "privacy/index.html", "_next/static"]) {
   assert(files.has(file), `Missing ${file}`);
 }
 const prefix = config.basePath + "/";
 const home = await readFile(path.join(out, "index.html"), "utf8");
 assert(home.includes(`${config.env.PAGES_ORIGIN}${prefix}shin-tan.jpg`), "Incorrect sharing image URL");
+const websiteId = process.env.UMAMI_WEBSITE_ID?.trim();
+if (websiteId) {
+  assert(home.includes(websiteId), "Configured analytics ID missing from the Pages export");
+  assert(home.includes(`href="${prefix}privacy/"`), "Missing visitor opt-out link");
+}
+const dashboard = await readFile(path.join(out, "dashboard/index.html"), "utf8");
+assert(dashboard.includes("noindex") && dashboard.includes("https://cloud.umami.is/"), "Missing private login shortcut");
+assert(!dashboard.includes("<script") && !dashboard.includes("/share/"), "Dashboard must not embed analytics or a public report");
 
 let pages = 0;
 for (const file of files) {
@@ -36,6 +44,8 @@ for (const file of files) {
   if (!file.endsWith(".html")) continue;
   const html = await readFile(path.join(out, file), "utf8");
   assert(!html.includes("/signin-with-chatgpt"), `Unexpected sign-in route in ${file}`);
+  assert(!html.includes(`href="${prefix}dashboard/`), `Dashboard shortcut linked in ${file}`);
+  assert(!html.includes('src="https://cloud.umami.is/script.js"'), `Tracker loaded before privacy checks in ${file}`);
   for (const [, ref] of html.matchAll(/\s(?:href|src)="(\/(?!\/)[^"]*)"/g)) {
     const pathname = decodeURIComponent(new URL(ref, config.env.PAGES_ORIGIN).pathname);
     assert(pathname.startsWith(prefix), `Link outside the Pages path: ${ref} in ${file}`);
