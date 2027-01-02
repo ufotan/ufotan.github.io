@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Markdown from "react-markdown";
 import type { Post } from "@/db/schema";
+import { profile } from "./profile";
 import { dateLabel, minutes, validLink } from "./publication";
 import "./article.css";
 
@@ -18,7 +19,7 @@ export function ArticleView({ post, preview, children }: ArticleProps) {
         <p className="eyebrow">{preview ? "Preview" : "Writing"}</p>
         <h1>{title || "Untitled"}</h1>
         <div className="byline">
-          <span>Shin Tan</span>
+          <span>{profile.name}</span>
           {publishedAt && <time dateTime={new Date(publishedAt).toISOString()}>{dateLabel(publishedAt)}</time>}
           {!url && <span>{minutes(body)}</span>}
         </div>

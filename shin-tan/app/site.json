@@ -1,0 +1,55 @@
+{
+  "profile": {
+    "name": "Shin Tan",
+    "headline": "Software Engineer",
+    "bio": "I’m a software engineering intern at Altera and a computer science and physics student at UBC. I’m passionate about technology, especially how a few lines of code can become a circuit.",
+    "description": "Shin Tan studies computer science and physics at UBC and works on FPGA compilers as a software engineering intern at Altera.",
+    "email": "ufotanshin0508@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/shin-tan/",
+    "github": "https://github.com/ufotan"
+  },
+  "projects": [
+    {
+      "kind": "court",
+      "title": "CourtIQ",
+      "url": "https://ufotan.github.io/CourtIQ/",
+      "description": "Compare NBA players, replay shots and explore pregame forecasts. Try changing the value of an assist below."
+    },
+    {
+      "kind": "park",
+      "title": "FuturePark",
+      "url": "https://ufotan.github.io/futurepark/",
+      "description": "Compare parking options in Vancouver or count cars in a photo on your device. Try a simulated scan below."
+    }
+  ],
+  "experience": [
+    {
+      "company": "Altera",
+      "role": "Software Engineer Intern",
+      "period": "May 2026 – Present",
+      "story": "I work on the C++ compiler that turns high-level code into FPGA hardware. Fixing a bottleneck made matrix multiplication run four times faster.",
+      "tools": "C++ · High-level synthesis · FPGA"
+    },
+    {
+      "company": "Kardium",
+      "role": "Software Engineering Co-op",
+      "period": "Sep 2025 – Apr 2026",
+      "story": "I sped up internal tools used in medical device development and wrote regression tests for more than 40 features.",
+      "tools": "Java · JUnit · Medical devices"
+    },
+    {
+      "company": "CREST.BD",
+      "role": "Software Developer",
+      "period": "Oct 2024 – Apr 2025",
+      "story": "I built the Android version of PolarUs, a mental health app for people living with bipolar disorder. I added dark mode and layouts that adapt to larger text.",
+      "tools": "Kotlin · Jetpack Compose · Android"
+    },
+    {
+      "company": "Brokol",
+      "role": "Software Developer",
+      "period": "Nov 2023 – Oct 2024",
+      "story": "I built a grocery app for iOS and Android, connected the meal planner to recipe services, and made signing in faster.",
+      "tools": "React Native · Next.js · Firebase"
+    }
+  ]
+}

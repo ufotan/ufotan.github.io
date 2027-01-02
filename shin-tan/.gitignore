@@ -37,6 +37,25 @@ yarn-error.log*
 /.wrangler/
 /.sites-runtime/
 
+# The public Pages repository is not a backup of the private editor.
+/.openai/
+/app/api/
+/app/editor/
+/app/editor-access.ts
+/app/server/
+/app/resume.ts
+/app/post-store.ts
+/app/review-store.ts
+/app/page.tsx
+/app/layout.tsx
+/app/writing/
+/cloudflare-env.d.ts
+/db/index.ts
+/drizzle/
+/scripts/*editor*.mjs
+/worker/
+/vite.config.ts
+
 # Workspace scaffolding and publication archives
 /.agents/
 /.codex/

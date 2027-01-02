@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Monogram } from "../../../app/brand";
+import { profile } from "../../../app/profile";
 import { AnalyticsChoice } from "../../analytics";
 import { websiteId } from "../../tracking-config";
 
@@ -10,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <>
       <header className="frame subnav">
-        <Link href="/" aria-label="Shin Tan, home"><Monogram /></Link>
+        <Link href="/" aria-label={`${profile.name}, home`}><Monogram /></Link>
         <Link className="text-link" href="/"><ArrowLeft size={17} /> Back home</Link>
       </header>
       <main className="frame message">

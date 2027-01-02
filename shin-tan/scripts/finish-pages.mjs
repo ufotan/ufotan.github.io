@@ -43,7 +43,9 @@ for (const file of files) {
   assert(!/^(editor|api|\.wrangler|\.openai|\.env|published\.json)(\/|$)/.test(file), `Unexpected output: ${file}`);
   if (!file.endsWith(".html")) continue;
   const html = await readFile(path.join(out, file), "utf8");
-  assert(!html.includes("/signin-with-chatgpt"), `Unexpected sign-in route in ${file}`);
+  assert(!/\/signin-with-chatgpt|\/api\/auth\/github|GITHUB_CLIENT_SECRET|EDITOR_SESSION_SECRET/.test(html),
+    `Unexpected sign-in or private setting in ${file}`);
+  assert(!html.includes(`href="${prefix}editor`), `Editor linked in ${file}`);
   assert(!html.includes(`href="${prefix}dashboard/`), `Dashboard shortcut linked in ${file}`);
   assert(!html.includes('src="https://cloud.umami.is/script.js"'), `Tracker loaded before privacy checks in ${file}`);
   for (const [, ref] of html.matchAll(/\s(?:href|src)="(\/(?!\/)[^"]*)"/g)) {

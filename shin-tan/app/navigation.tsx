@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Monogram, ResumeLink } from "./brand";
+import { profile } from "./profile";
 
 const sections = [
   ["projects", "Projects"],
@@ -49,7 +50,7 @@ export function Navigation() {
       }}
     >
       <div className="frame nav-bar">
-        <a href="#top" aria-label="Shin Tan, back to top" onClick={() => setOpen(false)}>
+        <a href="#top" aria-label={`${profile.name}, back to top`} onClick={() => setOpen(false)}>
           <Monogram />
         </a>
         <button

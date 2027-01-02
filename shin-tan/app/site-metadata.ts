@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { asset } from "./profile";
+import { asset, profile } from "./profile";
 
 export function siteMetadata(metadataBase: URL | undefined): Metadata {
+  const title = `${profile.name} — ${profile.headline}`;
   return {
     metadataBase,
-    title: { default: "Shin Tan — Software Engineer", template: "%s · Shin Tan" },
-    description: "Shin Tan studies computer science and physics at UBC and works on FPGA compilers as a software engineering intern at Altera.",
+    title: { default: title, template: `%s · ${profile.name}` },
+    description: profile.description,
     icons: { icon: asset("/favicon.svg") },
     openGraph: {
-      title: "Shin Tan — Software Engineer",
+      title,
       type: "website",
-      images: [{ url: asset("/shin-tan.jpg"), width: 1200, height: 630, alt: "Shin Tan, software engineer" }],
+      images: [{ url: asset("/shin-tan.jpg"), width: 1200, height: 630, alt: title }],
     },
   };
 }

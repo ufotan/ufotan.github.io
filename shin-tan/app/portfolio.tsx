@@ -1,12 +1,13 @@
 import { ArrowRight, ArrowUp, ArrowUpRight, PencilLine } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { SocialLinks } from "./brand";
 import { Matchup } from "./matchup";
 import { MotionControl } from "./motion";
 import { Navigation } from "./navigation";
 import { ParkingDemo } from "./parking-demo";
-import { asset, positions, profile } from "./profile";
+import { asset, positions, profile, projects } from "./profile";
 import { courtArticle, dateLabel, type WritingItem } from "./publication";
 import { Shelf } from "./shelf";
 import type { ShelfItem } from "./shelf-data";
@@ -15,7 +16,7 @@ import "./portfolio.css";
 function Hero() {
   return (
     <section className="frame hero" id="top" aria-labelledby="name">
-      <h1 id="name">Shin Tan</h1>
+      <h1 id="name" style={{ "--name-length": Math.max(8, profile.name.length) } as CSSProperties}>{profile.name}</h1>
       <div className="landscape" aria-hidden="true">
         <span className="sun" />
         <picture>
@@ -25,11 +26,7 @@ function Hero() {
         </picture>
       </div>
       <div className="intro">
-        <p className="bio">
-          I’m a software engineering intern at Altera and a computer science and
-          physics student at UBC. I’m passionate about technology, especially
-          how a few lines of code can become a circuit.
-        </p>
+        <p className="bio">{profile.bio}</p>
         <SocialLinks includeEmail />
       </div>
     </section>
@@ -43,36 +40,32 @@ function Projects() {
         <h2 id="projects-title">Selected projects</h2>
       </div>
       <div className="projects">
-        <article className="project" data-reveal>
-          <header>
-            <h3>
-              <a href={profile.court} target="_blank" rel="noopener">
-                CourtIQ <ArrowUpRight size={22} aria-hidden="true" />
-              </a>
-            </h3>
-            <p>Compare NBA players, replay shots and explore pregame forecasts. Try changing the value of an assist below.</p>
-          </header>
-          <Matchup />
-          <div className="project-links">
-            <Link className="text-link" href={`/writing/${courtArticle.slug}`} data-post={courtArticle.slug} prefetch={false}>
-              How scoring works <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <a className="text-link" href={`${profile.court}#backtest`} target="_blank" rel="noopener">
-              Model results <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-          </div>
-        </article>
-        <article className="project future-park" data-reveal>
-          <header>
-            <h3>
-              <a href={profile.futurePark} target="_blank" rel="noopener">
-                FuturePark <ArrowUpRight size={22} aria-hidden="true" />
-              </a>
-            </h3>
-            <p>Compare parking options in Vancouver or count cars in a photo on your device. Try a simulated scan below.</p>
-          </header>
-          <ParkingDemo />
-        </article>
+        {projects.map(({ title, url, kind, description }, index) => (
+          <article className={kind === "park" ? "project future-park" : "project"} key={`${url}-${index}`} data-reveal>
+            <header>
+              <h3>
+                <a href={url} target="_blank" rel="noopener">
+                  {title} <ArrowUpRight size={22} aria-hidden="true" />
+                </a>
+              </h3>
+              <p>{description}</p>
+            </header>
+            {kind === "park" && <ParkingDemo />}
+            {kind === "court" && (
+              <>
+                <Matchup />
+                <div className="project-links">
+                  <Link className="text-link" href={`/writing/${courtArticle.slug}`} data-post={courtArticle.slug} prefetch={false}>
+                    How scoring works <ArrowRight size={17} aria-hidden="true" />
+                  </Link>
+                  <a className="text-link" href={`${url}#backtest`} target="_blank" rel="noopener">
+                    Model results <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                </div>
+              </>
+            )}
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -88,8 +81,8 @@ function Experience() {
         </a>
       </div>
       <ol className="positions">
-        {positions.map(({ company, role, period, story, tools }) => (
-          <li key={company} data-reveal>
+        {positions.map(({ company, role, period, story, tools }, index) => (
+          <li key={`${company}-${index}`} data-reveal>
             <div>
               <h3>{company}</h3>
               <p className="role">{role}</p>
@@ -97,7 +90,7 @@ function Experience() {
             <p className="period">{period}</p>
             <div className="story">
               <p>{story}</p>
-              <p className="tools">{tools}</p>
+              {tools && <p className="tools">{tools}</p>}
             </div>
           </li>
         ))}
@@ -155,7 +148,7 @@ function Contact({ showPrivacy }: { showPrivacy: boolean }) {
           <SocialLinks />
         </div>
         <div className="colophon">
-          <small>© {new Date().getFullYear()} Shin Tan</small>
+          <small>© {new Date().getFullYear()} {profile.name}</small>
           <a href={asset("/credits.txt")} target="_blank" rel="noopener">Image credits</a>
           {showPrivacy && <Link href="/privacy" prefetch={false}>Privacy</Link>}
           <MotionControl />
